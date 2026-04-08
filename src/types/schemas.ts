@@ -507,6 +507,15 @@ export const userOperationReceiptSchema = z.object({
 
 export type UserOperationReceipt = z.infer<typeof userOperationReceiptSchema>
 
+export const userOperationNowResultSchema = z.object({
+    transactionHash: hexData32Schema,
+    userOpHash: hexData32Schema
+})
+
+export type UserOperationNowResult = z.infer<
+    typeof userOperationNowResultSchema
+>
+
 export const userOperationStatusSchema = z.object({
     status: z.enum([
         "not_found",
@@ -719,7 +728,7 @@ export const pimlicoGetUserOperationGasPriceSchema = z.object({
 export const pimlicoSendUserOperationNowSchema = z.object({
     method: z.literal("pimlico_sendUserOperationNow"),
     params: z.tuple([userOperationSchema, addressSchema]),
-    result: userOperationReceiptSchema.or(z.null())
+    result: userOperationNowResultSchema
 })
 
 export const pimlicoSimulateAssetChangeSchema = z.object({

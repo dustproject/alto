@@ -1,9 +1,8 @@
 import { deepHexlify } from "permissionless"
-import { http, createClient, parseEther } from "viem"
+import { http, type Hex, createClient, parseEther } from "viem"
 import {
     type EntryPointVersion,
     type UserOperation,
-    type UserOperationReceipt,
     entryPoint06Address,
     entryPoint07Address,
     entryPoint08Address,
@@ -11,6 +10,13 @@ import {
 } from "viem/account-abstraction"
 import { beforeEach, describe, expect, inject, test } from "vitest"
 import { beforeEachCleanUp, getSmartAccountClient } from "../src/utils/index.js"
+
+type UserOperationNowResult = {
+    transactionHash: Hex
+    userOpHash: Hex
+}
+
+const hexHashPattern = /^0x[0-9a-fA-F]{64}$/
 
 describe.each([
     {
@@ -62,11 +68,20 @@ describe.each([
                 transport: http(altoRpc)
             })
 
-            const receipt = (await bundlerClient.request({
+            const result = (await bundlerClient.request({
                 // @ts-ignore
                 method: "pimlico_sendUserOperationNow",
                 params: [deepHexlify(op), entryPoint]
-            })) as UserOperationReceipt
+            })) as UserOperationNowResult
+
+            expect(result.transactionHash).toMatch(hexHashPattern)
+            expect(result.userOpHash).toMatch(hexHashPattern)
+
+            await new Promise((resolve) => setTimeout(resolve, 1500))
+
+            const receipt = await smartAccountClient.getUserOperationReceipt({
+                hash: result.userOpHash
+            })
 
             expect(receipt).not.toBeNull()
             expect(receipt?.success).toEqual(true)

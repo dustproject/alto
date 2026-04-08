@@ -5,11 +5,7 @@ import {
     type UserOperationBundle,
     pimlicoSendUserOperationNowSchema
 } from "@alto/types"
-import {
-    getUserOpHash,
-    getViemEntryPointVersion,
-    parseUserOpReceipt
-} from "@alto/utils"
+import { getUserOpHash, getViemEntryPointVersion } from "@alto/utils"
 import { createMethodHandler } from "../createMethodHandler"
 
 export const pimlicoSendUserOperationNowHandler = createMethodHandler({
@@ -79,13 +75,9 @@ export const pimlicoSendUserOperationNowHandler = createMethodHandler({
             )
         }
 
-        // Wait for receipt.
-        const receipt =
-            await rpcHandler.config.publicClient.waitForTransactionReceipt({
-                hash: result,
-                pollingInterval: 100
-            })
-
-        return parseUserOpReceipt(userOpHash, receipt)
+        return {
+            transactionHash: result,
+            userOpHash
+        }
     }
 })
